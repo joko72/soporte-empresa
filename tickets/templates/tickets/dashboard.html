@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Dashboard de Tickets</h2>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Tickets</h5>
+                <p class="display-4">{{ total_tickets }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">Tickets por Estado</div>
+            <div class="card-body">
+                <table class="table">
+                    {% for item in por_estado %}
+                    <tr>
+                        <td>{{ item.estado }}</td>
+                        <td>{{ item.total }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2">No hay datos</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-header">Tickets por Prioridad</div>
+            <div class="card-body">
+                <table class="table">
+                    {% for item in por_prioridad %}
+                    <tr>
+                        <td>{{ item.prioridad }}</td>
+                        <td>{{ item.total }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2">No hay datos</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'ticket_list' %}" class="btn btn-secondary">Volver a tickets</a>
+{% endblock %}

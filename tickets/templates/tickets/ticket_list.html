@@ -1,0 +1,128 @@
+<!-- tickets/templates/tickets/ticket_list.html -->
+{% extends "base.html" %}
+{% block title %}Tickets{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">Listado de tickets</h2>
+    <a class="btn btn-primary" href="{% url 'ticket_create' %}">+ Nuevo ticket</a>
+</div>
+
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="q" class="form-control" 
+                       placeholder="Buscar por título o email" 
+                       value="{{ busqueda_actual }}">
+            </div>
+            <div class="col-md-3">
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="ABIERTO" {% if estado_actual == "ABIERTO" %}selected{% endif %}>Abierto</option>
+                    <option value="EN_PROCESO" {% if estado_actual == "EN_PROCESO" %}selected{% endif %}>En proceso</option>
+                    <option value="CERRADO" {% if estado_actual == "CERRADO" %}selected{% endif %}>Cerrado</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="prioridad" class="form-select">
+                    <option value="">Todas las prioridades</option>
+                    <option value="BAJA" {% if prioridad_actual == "BAJA" %}selected{% endif %}>Baja</option>
+                    <option value="MEDIA" {% if prioridad_actual == "MEDIA" %}selected{% endif %}>Media</option>
+                    <option value="ALTA" {% if prioridad_actual == "ALTA" %}selected{% endif %}>Alta</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+    {% if tickets %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Prioridad</th>
+                        <th>Estado</th>
+                        <th>Email</th>
+                        <th>Creado</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tickets %}
+                    <tr>
+                        <td>{{ t.id }}</td>
+                        <td>{{ t.titulo }}</td>
+                        <td>
+                            {% if t.prioridad == "ALTA" %}
+                                <span class="badge bg-danger">Alta</span>
+                            {% elif t.prioridad == "MEDIA" %}
+                                <span class="badge bg-warning text-dark">Media</span>
+                            {% else %}
+                                <span class="badge bg-success">Baja</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if t.estado == "ABIERTO" %}
+                                <span class="badge bg-primary">Abierto</span>
+                            {% elif t.estado == "EN_PROCESO" %}
+                                <span class="badge bg-info text-dark">En proceso</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Cerrado</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ t.email_contacto }}</td>
+                        <td>{{ t.fecha_creacion|date:"Y-m-d H:i" }}</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" href="{% url 'ticket_update' t.pk %}">Editar</a>
+                            <a class="btn btn-sm btn-outline-danger" href="{% url 'ticket_delete' t.pk %}">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+       
+        {% if is_paginated %}
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if busqueda_actual %}&q={{ busqueda_actual }}{% endif %}{% if estado_actual %}&estado={{ estado_actual }}{% endif %}{% if prioridad_actual %}&prioridad={{ prioridad_actual }}{% endif %}">&laquo; Primera</a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if busqueda_actual %}&q={{ busqueda_actual }}{% endif %}{% if estado_actual %}&estado={{ estado_actual }}{% endif %}{% if prioridad_actual %}&prioridad={{ prioridad_actual }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if busqueda_actual %}&q={{ busqueda_actual }}{% endif %}{% if estado_actual %}&estado={{ estado_actual }}{% endif %}{% if prioridad_actual %}&prioridad={{ prioridad_actual }}{% endif %}">Última &raquo;</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+    {% else %}
+        <p class="text-muted mb-0">No hay tickets registrados.</p>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}
